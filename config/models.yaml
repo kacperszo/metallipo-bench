@@ -1,0 +1,63 @@
+# Stage-2 model families and search spaces (provisional: the design document's M list was not
+# available). Every family gets the same trial budget and the same inner grouped CV (rule 2).
+n_trials: 8            # random-search configurations per outer fold, identical for every family
+inner_folds: 3         # inner GroupKFold over training groups only
+# Profiles: `full` is the benchmark protocol (above; for the cluster). `quick` is for exploration on a
+# small machine: fewer trials and inner folds, and SVR skipped on wide representations. Quick results
+# carry the suffix "|quick" in method names so they are never mixed with full-protocol results.
+profiles:
+  full:  {n_trials: 8, inner_folds: 3, svr_max_features: null}
+  quick: {n_trials: 4, inner_folds: 2, svr_max_features: 300}
+selection_metric: MAE
+families:
+  ridge:
+    scale: true
+    space:
+      alpha: {log_uniform: [1.0e-2, 1.0e+6]}   # widened after quick run: chosen alphas hit 1e4 on fingerprints
+  svr:
+    scale: true
+    space:
+      C: {log_uniform: [0.3, 30.0]}
+      epsilon: {uniform: [0.05, 0.4]}
+      gamma_mult: {log_uniform: [0.1, 3.0]}   # gamma = gamma_mult / n_features (scaled inputs)
+  rf:
+    scale: false
+    fixed: {n_estimators: 300}
+    space:
+      max_features: {choice: [0.1, 0.33, "sqrt"]}
+      min_samples_leaf: {choice: [1, 2, 4, 8]}
+  lgbm:
+    scale: false
+    space:
+      n_estimators: {int_uniform: [200, 1500]}
+      learning_rate: {log_uniform: [0.01, 0.1]}
+      num_leaves: {int_uniform: [15, 127]}
+      min_child_samples: {int_uniform: [5, 50]}
+      subsample: {uniform: [0.6, 1.0]}
+      colsample_bytree: {uniform: [0.2, 1.0]}
+      reg_lambda: {log_uniform: [1.0e-3, 10.0]}
+representations:
+  - context_only
+  - ecfp4_ligands
+  - ecfp4_complex
+  - rdkit2d_ligands
+  - rac
+  - electrum
+  - metal_desc
+  - ecfp4_ligands+metal_desc
+  - rac+ecfp4_ligands
+
+# Experiment D (series calibration). Provisional method definitions (design document unavailable).
+expD:
+  scheme: S1
+  ks: [1, 2, 3, 5]
+  n_draws: 20
+  populations:            # name: (min rows per article, rows scored = positions >= k_max of each draw)
+    P4: {min_rows: 4, k_max: 3}    # comparable with the published anchoring (593 articles, k <= 3)
+    P6: {min_rows: 6, k_max: 5}    # like-for-like curve including k = 5
+  delta_model:            # fixed a priori, not tuned
+    n_estimators: 300
+    learning_rate: 0.03
+    num_leaves: 15
+    min_child_samples: 50
+  delta_training_draws: 5 # simulated anchor draws per training article

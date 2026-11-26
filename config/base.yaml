@@ -1,0 +1,17 @@
+# Global configuration. Seeds live here, never as literals in code.
+seeds:
+  global: 0            # numpy / python / torch base seed
+  bootstrap: 0         # bootstrap over groups
+  splits: 20261125     # split generation (S0-S5), serialised to data/splits/
+  anchors: 7           # Experiment D anchor draws
+n_bootstrap: 5000
+paths:
+  raw_csv: data/raw/MetalLipoDB.csv
+  raw_md5: 1e059644c5e16c42fe9b60cb293b9d55
+  organic_lipophilicity: data/raw/organic/Lipophilicity.csv   # MoleculeNet, MD5 85a0e1cb8b38b0dfc3f96ff47a57f0ab
+  processed: data/processed
+  splits: data/splits
+  predictions: results/predictions
+noise_floor:
+  published: 0.56
+  # re-estimated in stage 0: results/tables/stage0/noise_floor.csv

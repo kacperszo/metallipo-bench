@@ -1,0 +1,33 @@
+criterion: 3 best S1 scope-common MAE + best cell of any family not represented (max
+  4)
+profile: quick
+cells:
+- rdkit2d_ligands|lgbm|quick
+- rdkit2d_ligands|rf|quick
+- ecfp4_ligands+metal_desc|lgbm|quick
+- electrum|lgbm|quick
+table:
+- method: rdkit2d_ligands|lgbm|quick
+  family: organic
+  MAE: 0.7328
+  MAE_ci_lo: 0.6956
+  MAE_ci_hi: 0.7699
+  n_rows_per_repeat: 4982
+- method: rdkit2d_ligands|rf|quick
+  family: organic
+  MAE: 0.7359
+  MAE_ci_lo: 0.6995
+  MAE_ci_hi: 0.7719
+  n_rows_per_repeat: 4982
+- method: ecfp4_ligands+metal_desc|lgbm|quick
+  family: hybrid
+  MAE: 0.745
+  MAE_ci_lo: 0.7042
+  MAE_ci_hi: 0.7874
+  n_rows_per_repeat: 4982
+- method: electrum|lgbm|quick
+  family: metal-aware
+  MAE: 0.773
+  MAE_ci_lo: 0.7343
+  MAE_ci_hi: 0.8133
+  n_rows_per_repeat: 4982

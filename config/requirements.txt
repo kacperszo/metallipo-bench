@@ -1,0 +1,17 @@
+# Top-level dependencies (unpinned). Exact versions used for the reported results: requirements-lock.txt
+rdkit
+pandas
+pyarrow
+numpy
+scipy
+scikit-learn
+statsmodels
+lightgbm
+pyyaml
+tabulate
+matplotlib
+pytest
+torch
+chemprop
+scikit-fingerprints
+electrum-fp @ git+https://github.com/TheFreiLab/electrum@4478afc859a37f69b49920c0adbcb01b3cc7f08e

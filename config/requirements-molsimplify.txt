@@ -1,0 +1,6 @@
+# Optional, isolated environment for the stage-0 RAC feasibility probe only
+# (molSimplify pulls TensorFlow and OpenBabel; kept out of the main environment).
+molSimplify==2.0.0
+rdkit==2026.9.2
+pandas
+numpy

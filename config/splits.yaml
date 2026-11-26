@@ -1,0 +1,54 @@
+# Split schemes. Definitions follow the stage-0 gate decisions (all recommendations accepted).
+# The design documents were not available. Schemes marked provisional: true are the
+# closest defensible definition and must be checked against metallipo-experiments.md.
+n_folds: 10          # 10 outer folds, matching the authors' frozen folds (0.72-0.75 reference)
+n_repeats: 5         # repeated grouped k-fold for S0/S1/S2 (stage 2: "S1, 5 repeats")
+min_held_out_rows: 20  # S3/S5: a metal/group is held out if it has >= 20 single-unit rows (D8)
+small_cell_rows: 30    # per-unit tables flag cells below this many test rows (flagged, never hidden)
+
+# statistical unit (rule 3): one error per group, statistics over groups
+stat_unit:
+  S0: compound_key
+  S1: article_component
+  S2: scaffold_key
+  S3: fold               # the held-out metal (n = 18 units)
+  S4: article_component
+  S5: fold               # the held-out periodic group (n = 8 units)
+# bootstrap unit inside a held-out metal/group (per-unit CIs for S3/S5)
+within_unit_bootstrap: article_component
+
+schemes:
+  S0:
+    name: random (compound-grouped)
+    kind: grouped_kfold
+    group_key: compound_key            # identical complex never straddles train/test
+    provisional: true
+    note: "Design doc definition unknown. Row-level random split would put the same complex (measured in several articles or conditions) on both sides, so rows are grouped by smiles_complex."
+  S1:
+    name: unseen articles
+    kind: grouped_kfold
+    group_key: article_component       # D6: articles linked through a shared complex form one group
+    provisional: false
+  S2:
+    name: unseen scaffolds
+    kind: grouped_kfold
+    group_key: scaffold_key            # D7: Murcko scaffold of the largest ligand; '' (acyclic only) is one group
+    provisional: false
+  S3:
+    name: leave-one-metal-out (LOMO)
+    kind: leave_unit_out
+    unit: metal
+    provisional: false
+    note: "Test = single-metal rows of the held-out metal. Training drops every row containing that metal (heterometallic included) and every article component with a test row."
+  S4:
+    name: time split
+    kind: time
+    train_max_year: 2023               # authors' Sheridan-style split: train <= 2023, test 2024-2026
+    provisional: true
+    note: "Design doc definition unknown; mirrors the authors' time_split.py. Article year is the grouping (no article spans years)."
+  S5:
+    name: leave-one-periodic-group-out (LOGO)
+    kind: leave_unit_out
+    unit: periodic_group
+    provisional: false
+    note: "D8: periodic group replaces block (leave-one-block-out is degenerate: p=50 rows, f=3, s=0)."
