@@ -2,7 +2,7 @@
 Nothing here is learned from data; fold-local steps (imputation, scaling, one-hot) live in
 src/repr/representations.py.
 
-Usage: python -I src/repr/featurize.py      (builds every cache; ~3 min on 4 cores)
+Usage: python -I src/repr/featurize.py      (builds every cache, RACs included; ~1 min on 4 cores)
 """
 import sys
 import warnings
@@ -122,6 +122,10 @@ def main():
     _save([list(r.values()) for r in md], cplx, "smiles_complex", list(md[0]), "metal_desc")
     cd = [counterion_descriptors(c) for c in cis]
     _save([list(r.values()) for r in cd], cis, "counterion", list(cd[0]), "counterion_desc")
+    from src.repr.rac import column_names, rac_vector
+    _save(par(delayed(rac_vector)(s) for s in cplx), cplx, "smiles_complex", column_names(), "rac")
+    # input for the optional molSimplify cross-check (src/repr/rac_reference.py, validate_rac.py)
+    (FEAT / "unique_complexes.smi").write_text("\n".join(cplx))
 
 
 if __name__ == "__main__":

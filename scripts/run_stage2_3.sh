@@ -14,21 +14,12 @@ W="${WORKERS:-4}"
 P="${PROFILE:-full}"
 step() { echo; echo "== $*"; }
 
-step "features (stateless caches)"
+step "features (stateless caches; already built by run_all.sh, rebuilt here in case it changed)"
 "$PY" -I src/repr/featurize.py
-"$PY" -I -c "import pandas as pd; d=pd.read_parquet('data/processed/metallipo_clean.parquet').drop_duplicates('smiles_complex'); open('data/features/unique_complexes.smi','w').write('\n'.join(d.smiles_complex))"
 if [ "${RAC_VALIDATE:-0}" = 1 ]; then
   step "RAC reference (molSimplify) and validation"
   .venv-molsimplify/bin/python -I src/repr/rac_reference.py dump data/features/unique_complexes.smi data/features/rac_molsimplify_reference.csv
   "$PY" -I src/experiments/validate_rac.py
-else
-  "$PY" -I -c "
-import sys; sys.path.insert(0,'.')
-import numpy as np, pandas as pd
-from src.repr.rac import rac_vector, column_names
-s=[l.strip() for l in open('data/features/unique_complexes.smi') if l.strip()]
-d=pd.DataFrame(np.vstack([rac_vector(x) for x in s]), columns=column_names()); d.insert(0,'smiles_complex',s)
-d.to_parquet('data/features/rac.parquet', index=False); print('rac:', d.shape)"
 fi
 
 step "stage 2: S1 sweep, repeats ${REPEATS:-0 1 2 3 4}"

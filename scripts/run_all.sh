@@ -25,6 +25,7 @@ if [ "${RAC:-0}" = 1 ]; then
   .venv-molsimplify/bin/python -I src/repr/rac_probe.py "$S0/unique_complexes.smi" "$S0/feas_rac.csv" > "$S0/feas_rac.log" 2>&1
 fi
 step "stage 1: cleaning";               "$PY" -I src/data/clean.py
+step "features (stateless caches)";     "$PY" -I src/repr/featurize.py
 step "stage 1: splits S0-S5";           "$PY" -I src/data/splits.py | cut -c1-120
 step "stage 1: baselines B0-B3";        "$PY" -I src/experiments/run_baselines.py | cut -c1-120
 step "tables (from stored predictions)"; "$PY" -I src/eval/make_tables.py > /dev/null && echo "results/tables/summary.md"
